@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cart — MyShopDemo</title>
+  <style>
+    :root{--accent:#ff9900;--muted:#666}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:#222;background:#fafafa}
+    header{background:#111;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+    header a.logo{color:#fff;text-decoration:none;font-weight:700}
+    nav a{color:#fff;text-decoration:none;margin-left:12px}
+    .container{max-width:1000px;margin:18px auto;padding:0 16px}
+    .card{background:#fff;padding:16px;border-radius:10px;border:1px solid #eee}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #f0f0f0;text-align:left}
+    .qtybtn{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+    .btn{background:var(--accent);color:#111;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .muted{color:var(--muted)}
+    .empty{padding:30px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">MyShopDemo</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2 style="margin-top:0">Shopping Cart</h2>
+      <div id="cartArea"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="clear" class="btn" style="background:#ccc">Clear Cart</button>
+        <button id="checkout" class="btn">Checkout</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // replicate PRODUCTS from products.html (in production you'd import or request them)
+    const PRODUCTS = {
+      p1:{id:'p1',title:'Smartphone X',price:12999},
+      p2:{id:'p2',title:'Wireless Headphones',price:2499},
+      p3:{id:'p3',title:'JavaScript Book',price:499},
+      p4:{id:'p4',title:'Coffee Maker',price:2999},
+      p5:{id:'p5',title:'Desk Lamp',price:799},
+      p6:{id:'p6',title:'Cooking Recipes',price:299}
+    };
+    const CART_KEY = 'myshop_cart_v1';
+    function getCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY) || '{}'); } catch(e){ return {}; } }
+    function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); render(); }
+
+    function render(){
+      const cart = getCart();
+      const keys = Object.keys(cart);
+      const container = document.getElementById('cartArea');
+      if(keys.length===0){
+        container.innerHTML = '<div class="empty"><strong>Your cart is empty</strong><div style="margin-top:8px"><a href="products.html">Browse products</a></div></div>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody>';
+      let total=0;
+      keys.forEach(k=>{
+        const qty = cart[k];
+        const p = PRODUCTS[k] || {title:'Unknown',price:0};
+        const sub = p.price * qty;
+        total += sub;
+        html += `<tr data-id="${k}">
+          <td>${p.title}</td>
+          <td>₹ ${p.price}</td>
+          <td>
+            <button class="qtybtn dec" data-id="${k}">-</button>
+            <span style="margin:0 8px">${qty}</span>
+            <button class="qtybtn inc" data-id="${k}">+</button>
+          </td>
+          <td>₹ ${sub}</td>
+          <td><button class="qtybtn rm" data-id="${k}">Remove</button></td>
+        </tr>`;
+      });
+      html += `</tbody></table>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px">
+          <div style="text-align:right">
+            <div class="muted">Total</div>
+            <div style="font-weight:800;font-size:18px">₹ ${total}</div>
+          </div>
+        </div>`;
+      container.innerHTML = html;
+
+      // attach buttons
+      document.querySelectorAll('.inc').forEach(b=>{
+        b.addEventListener('click', ()=>{ const id=b.dataset.id; cart[id]=(cart[id]||0)+1; saveCart(cart); });
+      });
+      document.querySelectorAll('.dec').forEach(b=>{
+        b.addEventListener('click', ()=>{ const id=b.dataset.id; cart[id] = Math.max(0,(cart[id]||0)-1); if(cart[id]===0) delete cart[id]; saveCart(cart); });
+      });
+      document.querySelectorAll('.rm').forEach(b=>{
+        b.addEventListener('click', ()=>{ const id=b.dataset.id; delete cart[id]; saveCart(cart); });
+      });
+    }
+
+    document.getElementById('clear').addEventListener('click', ()=>{
+      if(confirm('Clear entire cart?')){ localStorage.removeItem(CART_KEY); render(); }
+    });
+
+    document.getElementById('checkout').addEventListener('click', ()=>{
+      const cart = getCart();
+      if(Object.keys(cart).length===0){ alert('Cart empty'); return; }
+      // demo checkout: simply clear cart and show message
+      alert('Checkout successful (demo). Thank you!');
+      localStorage.removeItem(CART_KEY);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

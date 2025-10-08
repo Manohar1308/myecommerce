@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Products — MyShopDemo</title>
+  <style>
+    :root{--accent:#ff9900;--muted:#666}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:#222;background:#fafafa}
+    header{background:#111;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+    header a.logo{color:#fff;text-decoration:none;font-weight:700}
+    nav a{color:#fff;text-decoration:none;margin-left:12px}
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .product{background:#fff;border-radius:10px;padding:12px;border:1px solid #eee;display:flex;flex-direction:column;gap:8px}
+    .img{height:140px;border-radius:8px;background:linear-gradient(135deg,#f8f8f8,#eee);display:flex;align-items:center;justify-content:center;color:#888;font-weight:700}
+    .price{font-weight:800}
+    .small{color:var(--muted);font-size:13px}
+    .btn{background:var(--accent);color:#111;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .select{padding:8px;border-radius:8px;border:1px solid #ddd}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">MyShopDemo</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="topbar">
+      <input id="q" placeholder="Search products..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #ddd" />
+      <select id="category" class="select">
+        <option value="">All categories</option>
+        <option value="electronics">Electronics</option>
+        <option value="books">Books</option>
+        <option value="home">Home</option>
+      </select>
+      <button id="clear" class="btn" style="background:#ccc">Clear</button>
+    </div>
+
+    <div id="products" class="grid"></div>
+  </main>
+
+  <script>
+    // Demo products array
+    const PRODUCTS = [
+      {id: 'p1', title: 'Smartphone X', category:'electronics', price:12999, desc:'5.5" display, 4GB RAM'},
+      {id: 'p2', title: 'Wireless Headphones', category:'electronics', price:2499, desc:'Noise-cancelling'},
+      {id: 'p3', title: 'JavaScript Book', category:'books', price:499, desc:'Learn JS from scratch'},
+      {id: 'p4', title: 'Coffee Maker', category:'home', price:2999, desc:'Compact drip coffee maker'},
+      {id: 'p5', title: 'Desk Lamp', category:'home', price:799, desc:'LED lamp with dimmer'},
+      {id: 'p6', title: 'Cooking Recipes', category:'books', price:299, desc:'Easy meals for beginners'}
+    ];
+
+    // Utilities for cart in localStorage
+    const CART_KEY = 'myshop_cart_v1';
+    function getCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY) || '{}'); } catch(e){ return {}; } }
+    function saveCart(cart){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+    function addToCart(id){ const cart=getCart(); cart[id]=(cart[id]||0)+1; saveCart(cart); alert('Added to cart'); }
+
+    // Render products
+    const container = document.getElementById('products');
+    function renderList(list){
+      container.innerHTML = '';
+      if(list.length===0){
+        container.innerHTML = '<p style="color:#666">No products found.</p>';
+        return;
+      }
+      list.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'product';
+        card.innerHTML = `
+          <div class="img">${p.title.split(' ').slice(0,2).join(' ')}</div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${p.title}</strong>
+              <div class="price">₹ ${p.price}</div>
+            </div>
+            <div class="small">${p.desc} • ${p.category}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:auto">
+            <button class="btn add" data-id="${p.id}">Add to cart</button>
+            <a href="cart.html" style="text-decoration:none;padding:8px;border-radius:8px;border:1px solid #ddd;color:#333">Go to cart</a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // attach listeners
+      document.querySelectorAll('.add').forEach(b=>{
+        b.addEventListener('click', ()=> addToCart(b.dataset.id));
+      });
+    }
+
+    // Filtering logic
+    const qInput = document.getElementById('q');
+    const catSelect = document.getElementById('category');
+    const clearBtn = document.getElementById('clear');
+
+    function applyFilters(){
+      const q = qInput.value.trim().toLowerCase();
+      const cat = catSelect.value;
+      let filtered = PRODUCTS.filter(p => {
+        const matchesQ = !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        const matchesCat = !cat || p.category === cat;
+        return matchesQ && matchesCat;
+      });
+      renderList(filtered);
+    }
+
+    qInput.addEventListener('input', applyFilters);
+    catSelect.addEventListener('change', applyFilters);
+    clearBtn.addEventListener('click', ()=>{ qInput.value=''; catSelect.value=''; applyFilters(); });
+
+    // Pre-fill search from URL ?q=
+    const params = new URLSearchParams(location.search);
+    if(params.get('q')) qInput.value = params.get('q');
+    applyFilters();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Amazon-like Demo — Home</title>
+  <style>
+    :root{--accent:#ff9900;--muted:#666}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:#222}
+    header{background:#111;color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between}
+    header a.logo{color:#fff;text-decoration:none;font-weight:700;font-size:18px}
+    nav a{color:#fff;text-decoration:none;margin-left:14px;font-size:14px}
+    .hero{padding:40px 20px;background:linear-gradient(90deg, #fff8f0, #fff);display:flex;gap:20px;align-items:center;justify-content:space-between}
+    .hero .left{max-width:620px}
+    .btn{background:var(--accent);color:#111;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:700;display:inline-block}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:20px}
+    .card{background:#fff;border:1px solid #eee;padding:14px;border-radius:10px;box-shadow:0 6px 12px rgba(0,0,0,0.03)}
+    footer{padding:18px 20px;color:var(--muted);font-size:14px;background:#fafafa;margin-top:28px}
+    .search{display:flex;gap:8px;margin-top:12px}
+    .search input{flex:1;padding:10px;border-radius:8px;border:1px solid #ddd}
+    .thumb{width:120px;height:120px;background:linear-gradient(135deg,#f5f5f5,#eaeaea);display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:700;color:#999}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">MyShopDemo</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="left">
+      <h1 style="margin:0 0 8px 0">Design — Amazon E-commerce Demo</h1>
+      <p style="margin:0 0 12px;color:var(--muted)">
+        A small demo with separate pages: Home, Product listing (category) and Shopping cart.
+        Add items to cart from the Products page and view them on the Cart page.
+      </p>
+
+      <div class="search">
+        <input id="search" placeholder="Search products (try 'phone' or 'book')" />
+        <a class="btn" href="products.html" id="goProducts">Browse</a>
+      </div>
+
+      <p style="margin-top:12px;color:var(--muted);font-size:14px">Built with plain HTML, CSS, and small JS using localStorage.</p>
+    </div>
+
+    <div class="thumb">Hero<br>Banner</div>
+  </section>
+
+  <section style="padding:20px">
+    <h2 style="margin-top:0">Why this demo?</h2>
+    <div class="features">
+      <div class="card">
+        <h3 style="margin:0 0 6px 0">Separate Pages</h3>
+        <p style="margin:0;color:var(--muted)">Clear separation: Home, Category/Product listing, and Cart pages.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px 0">Simple Cart</h3>
+        <p style="margin:0;color:var(--muted)">Cart uses browser storage — no backend required for demo.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px 0">Ready for GitHub</h3>
+        <p style="margin:0;color:var(--muted)">Drop these files into a repo and deploy via GitHub Pages.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © Demo — Save files as <strong>index.html</strong>, <strong>products.html</strong>, <strong>cart.html</strong>.
+  </footer>
+
+  <script>
+    // optional: forward search query to products page
+    document.getElementById('goProducts').addEventListener('click', function(e){
+      const q = document.getElementById('search').value.trim();
+      if(q) {
+        // pass query in URL
+        this.href = 'products.html?q=' + encodeURIComponent(q);
+      }
+    });
+  </script>
+</body>
+</html>
